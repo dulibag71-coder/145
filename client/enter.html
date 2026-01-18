@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>메타버스 콘서트 - 입장</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>콘서트 입장</h1>
+        <p>승인받은 이름과 토큰을 입력하세요.</p>
+        <div class="input-group">
+            <label>참가자 성함</label>
+            <input type="text" id="name" placeholder="신청 시 입력한 이름">
+        </div>
+        <div class="input-group">
+            <label>입장 토큰</label>
+            <input type="text" id="token" placeholder="관리자가 발급한 UUID 토큰">
+        </div>
+        <button onclick="enterConcert()">입장하기</button>
+        <p style="margin-top: 1rem; font-size: 0.8rem;">
+            아직 신청하지 않으셨나요? <a href="payment.html" style="color: #00d4ff;">입금 신청하기</a>
+        </p>
+    </div>
+
+    <script>
+        async function enterConcert() {
+            const name = document.getElementById('name').value;
+            const token = document.getElementById('token').value;
+
+            if(!name || !token) return alert('정보를 모두 입력해주세요.');
+
+            const res = await fetch('/api/enter', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, token })
+            });
+
+            const data = await res.json();
+            if(data.success) {
+                // 세션 스토리지에 인증 정보 저장
+                sessionStorage.setItem('concert_user', name);
+                sessionStorage.setItem('concert_token', token);
+                location.href = 'concert.html';
+            } else {
+                alert(data.error);
+            }
+        }
+    </script>
+</body>
+</html>
